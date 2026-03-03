@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2 style="color: #d73a49;">Confirmar Exclusão</h2>
+    <div class="card-form">
+        <p>Você tem certeza que deseja excluir permanentemente o <strong>Quarto {{ object.numero }}</strong>?</p>
+        <p><small>Esta ação não pode ser desfeita.</small></p>
+        
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-reservar" style="background-color: #d73a49;">Sim, Excluir Quarto</button>
+            <a href="{% url 'lista_quartos' %}" class="btn-cancelar">Voltar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

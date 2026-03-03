@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .header-acoes {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .grid-quartos {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 0;
+    }
+    .quarto-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+    }
+    .quarto-img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: #eee;
+    }
+    .quarto-body {
+        padding: 15px;
+        flex-grow: 1;
+    }
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.85em;
+        font-weight: bold;
+    }
+    .bg-disponivel { background: #e6ffed; color: #22863a; }
+    .bg-indisponivel { background: #ffeef0; color: #d73a49; }
+    
+    .painel-gerente {
+        background: #f8f9fa;
+        padding: 10px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: space-around;
+    }
+    .btn-edit { color: #007bff; text-decoration: none; font-weight: bold; }
+    .btn-delete { color: #d73a49; text-decoration: none; font-weight: bold; }
+    
+    .btn-novo {
+        background-color: #28a745;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+</style>
+
+<div class="header-acoes">
+    <h1>Gerenciamento de Quartos</h1>
+    {# Apenas quem tem permissão de adicionar vê o botão de "Novo" #}
+    {% if perms.quartos.add_quarto %}
+        <a href="{% url 'quarto_criar' %}" class="btn-novo">+ Cadastrar Quarto</a>
+    {% endif %}
+</div>
+
+<div class="grid-quartos">
+    {% for quarto in quartos %}
+        <div class="quarto-card">
+            {% if quarto.imagem %}
+                <img src="{{ quarto.imagem.url }}" class="quarto-img" alt="Quarto {{ quarto.numero }}">
+            {% else %}
+                <div class="quarto-img" style="display:flex; align-items:center; justify-content:center;">Sem foto</div>
+            {% endif %}
+
+            <div class="quarto-body">
+                <h3>Quarto nº {{ quarto.numero }}</h3>
+                <p><strong>Tipo:</strong> {{ quarto.get_tipo_display }}</p>
+                <p><strong>Preço:</strong> R$ {{ quarto.preco }}</p>
+                
+                <p>
+                    {% if quarto.pode_alugar %}
+                        <span class="status-badge bg-disponivel">Livre para Aluguel</span>
+                    {% else %}
+                        <span class="status-badge bg-indisponivel">Indisponível Agora</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            {# ÁREA DO GERENTE #}
+            {% if perms.quartos.change_quarto or perms.quartos.delete_quarto %}
+                <div class="painel-gerente">
+                    {% if perms.quartos.change_quarto %}
+                        <a href="{% url 'quarto_editar' quarto.id %}" class="btn-edit">✏️ Editar</a>
+                    {% endif %}
+                    
+                    {% if perms.quartos.delete_quarto %}
+                        <a href="{% url 'quarto_deletar' quarto.id %}" class="btn-delete">🗑️ Excluir</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Nenhum quarto cadastrado no sistema.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

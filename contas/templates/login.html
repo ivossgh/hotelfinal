@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 40px; }
+        form { border: 1px solid #ccc; padding: 20px; display: inline-block; border-radius: 5px; }
+        table { margin-bottom: 15px; }
+        input[type="submit"] { cursor: pointer; padding: 5px 15px; }
+    </style>
+</head>
+<body>
+
+    <h2>Acessar Sistema</h2>
+    
+    <form method="post">
+        {% csrf_token %}
+
+        <table>
+            {# Use 'usuario' se for o nome que definiu na view, ou 'login_form' #}
+            {{ login_form.as_table }}
+        </table>
+
+        <input type="submit" value="Entrar">
+    </form>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .resumo-box {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    .card-simples {
+        border: 1px solid #333;
+        padding: 15px;
+        border-radius: 4px;
+        background: #f9f9f9;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+    th, td {
+        padding: 10px;
+        text-align: left;
+    }
+    th {
+        background-color: #eee;
+    }
+    tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+</style>
+
+<h1>Relatório de Reservas</h1>
+
+<div class="resumo-box">
+    <div class="card-simples">
+        <strong>Total de Reservas:</strong> 
+        <span>{{ total_reservas }}</span>
+    </div>
+    <div class="card-simples">
+        <strong>Faturamento Total:</strong> 
+        <span>R$ {{ total_faturamento }}</span>
+    </div>
+</div>
+
+<hr>
+
+<table>
+    <thead>
+        <tr>
+            <th>Data Cadastro</th>
+            <th>Cliente</th>
+            <th>Quarto</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Valor</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reserva in reservas %}
+        <tr>
+            <td>{{ reserva.data_reserva|date:"d/m/Y H:i" }}</td>
+            <td>{{ reserva.usuario.nome }}</td>
+            <td>Quarto {{ reserva.quarto.numero }} ({{ reserva.quarto.get_tipo_display }})</td>
+            <td>{{ reserva.data_check_in|date:"d/m/Y" }}</td>
+            <td>{{ reserva.data_check_out|date:"d/m/Y" }}</td>
+            <td>R$ {{ reserva.valor_reserva }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">Nenhuma reserva encontrada.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<br>
+<button onclick="window.print()">Imprimir Relatório</button>
+
+{% endblock %}

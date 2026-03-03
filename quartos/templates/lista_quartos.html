@@ -1,45 +1,96 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lista de Quartos</title>
-    <style>
-        .quarto-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; list-style: none; border-radius: 8px; }
-        .disponivel { color: green; font-weight: bold; }
-        .indisponivel { color: red; font-weight: bold; }
-    </style>
-</head>
-<body>
-    <h1>Nossos Quartos</h1>
-    <ul>
-        {% for quarto in quartos %}
-            <li class="quarto-card">
-                <h2>Quarto nº {{ quarto.numero }}</h2>
-                
-                {% if quarto.imagem %}
-                    <img src="{{ quarto.imagem.url }}" alt="Foto do Quarto {{ quarto.numero }}" width="300">
-                {% else %}
-                    <div style="width:300px; height:150px; background:#eee; display:flex; align-items:center; justify-content:center;">
-                        Sem imagem disponível
-                    </div>
-                {% endif %}
+{% extends "base.html" %}
 
-                <p><strong>Tipo:</strong> {{ quarto.get_tipo_display }}</p>
-                <p><strong>Descrição:</strong> {{ quarto.descricao }}</p>
-                <p><strong>Preço:</strong> R$ {{ quarto.preco }}</p>
+{% block content %}
+<style>
+    .quarto-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; list-style: none; border-radius: 8px; display: flex; gap: 20px; }
+    .quarto-info { flex: 1; }
+    .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 0.9em; }
+    .disponivel { background: #e6ffed; color: #22863a; border: 1px solid #22863a; }
+    .indisponivel { background: #ffeef0; color: #d73a49; border: 1px solid #d73a49; }
+    .painel-interno { background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 10px; border-left: 4px solid #333; }
+    .agenda-info { background: #fff5f5; border-left: 4px solid #d73a49; padding: 10px; margin-top: 10px; border-radius: 4px; }
+    
+    /* Botões */
+    .btn-reservar { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; }
+    .btn-reservar:hover { background-color: #0056b3; }
+    .btn-bloqueado { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #ccc; color: #666; text-decoration: none; border-radius: 5px; font-weight: bold; cursor: not-allowed; }
+    
+    /* Botões de Ação CRUD */
+    .btn-novo { background-color: #28a745; margin-bottom: 20px; }
+    .btn-edit { color: #007bff; text-decoration: none; font-weight: bold; margin-right: 10px; }
+    .btn-delete { color: #d73a49; text-decoration: none; font-weight: bold; }
+</style>
+
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>Nossos Quartos</h1>
+    
+    {# BOTÃO PARA CADASTRAR NOVO QUARTO (APENAS GERENTE) #}
+    {% if perms.quartos.add_quarto %}
+        <a href="{% url 'quarto_criar' %}" class="btn-reservar btn-novo">➕ Cadastrar Novo Quarto</a>
+    {% endif %}
+</div>
+
+<ul style="padding: 0;">
+    {% for quarto in quartos %}
+        <li class="quarto-card">
+            {% if quarto.imagem %}
+                <img src="{{ quarto.imagem.url }}" alt="Quarto {{ quarto.numero }}" width="250" style="border-radius: 4px; object-fit: cover;">
+            {% else %}
+                <div style="width:250px; height:150px; background:#eee; display:flex; align-items:center; justify-content:center;">Sem foto</div>
+            {% endif %}
+
+            <div class="quarto-info">
+                <h2>Quarto nº {{ quarto.numero }} | <small>{{ quarto.get_tipo_display }}</small></h2>
+                <p>{{ quarto.descricao }}</p>
+                <p><strong>Preço:</strong> R$ {{ quarto.preco }} / diária</p>
                 
-                <p><strong>Status:</strong> 
-                    {% if quarto.disponivel %}
-                        <span class="disponivel">Disponível</span>
+                <p>
+                    {% if quarto.pode_alugar %}
+                        <span class="status-badge disponivel">Disponível Agora</span>
                     {% else %}
-                        <span class="indisponivel">Ocupado</span>
+                        <span class="status-badge indisponivel">Ocupado / Reservado</span>
                     {% endif %}
                 </p>
-            </li>
-        {% empty %}
-            <li>Nenhum quarto cadastrado no momento.</li>
-        {% endfor %}
-    </ul>
-</body>
-</html>
+
+                {# INFORMAÇÃO DA AGENDA ATUAL #}
+                {% with ocupacao=quarto.reserva_atual %}
+                    {% if ocupacao %}
+                        <div class="agenda-info">
+                            <strong>📅 Hóspede Atual:</strong> {{ ocupacao.usuario.nome }}<br>
+                            <small>Saída prevista: {{ ocupacao.data_check_out|date:"d/m/Y" }}</small>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {# LÓGICA DO BOTÃO DE RESERVA PARA CLIENTES #}
+                {% if quarto.pode_alugar %}
+                    <a href="{% url 'reserva' quarto.id %}" class="btn-reservar">Fazer Reserva</a>
+                {% else %}
+                    <span class="btn-bloqueado">Indisponível para hoje</span>
+                {% endif %}
+                
+                {# PAINEL DE CONTROLE DO GERENTE #}
+                {% if perms.quartos.change_quarto or perms.quartos.delete_quarto %}
+                    <div class="painel-interno">
+                        <strong>🛠 Administração Interna:</strong><br>
+                        <span>Estado: {{ quarto.get_status_quarto_display }}</span> | 
+                        <span>Limpeza: {{ quarto.get_status_limpeza_display }}</span>
+                        <hr style="border: 0; border-top: 1px solid #ddd; margin: 10px 0;">
+                        
+                        {# LINKS PARA EDITAR E EXCLUIR #}
+                        {% if perms.quartos.change_quarto %}
+                            <a href="{% url 'quarto_editar' quarto.id %}" class="btn-edit">✏️ Editar Dados</a>
+                        {% endif %}
+                        
+                        {% if perms.quartos.delete_quarto %}
+                            <a href="{% url 'quarto_deletar' quarto.id %}" class="btn-delete">🗑️ Excluir Quarto</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </li>
+    {% empty %}
+        <li>Nenhum quarto cadastrado.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

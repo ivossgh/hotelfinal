@@ -1,14 +1,20 @@
 from django.db import models # criar as tabelas do banco de dados, precisamos dela 
-from django.contrib.auth.models import User # para criar a tabela de funcionários, que é uma extensão da tabela de usuários do Django
+from django.contrib.auth.models import User
+from django.conf import settings # para criar a tabela de funcionários, que é uma extensão da tabela de usuários do Django
 
 # Minha tabela clientes no banco
 class Cliente(models.Model):
-    nome = models.CharField(max_length=100)
+    # Este campo é o que resolve o erro "AttributeError: 'User' object has no attribute 'cliente'"
+    usuario = models.OneToOneField(
+        settings.AUTH_USER_MODEL, 
+        on_delete=models.CASCADE, 
+        related_name='cliente' # O related_name vai aqui!
+    )
+    nome = models.CharField(max_length=100) # Removido o related_name daqui
     email = models.EmailField(unique=True)
     telefone = models.CharField(max_length=15)
-    cpf = models.CharField(max_length=14)
+    cpf = models.CharField(max_length=14, unique=True)
 
-    # para exibir o nome do cliente ao invés do id no admin
     def __str__(self):
         return self.nome
 

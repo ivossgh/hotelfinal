@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h2>Cadastro</h2>
+    <form method="post">
+        {% csrf_token %}
+        <table>
+            {{ usuario.as_p }}
+        </table>
+        <input type="submit" value="Cadastrar">
+    </form>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h2>{% if object %}Editar Quarto {{ object.numero }}{% else %}Cadastrar Novo Quarto{% endif %}</h2>
+    
+    <form method="post" enctype="multipart/form-data" class="form-crud">
+        {% csrf_token %}
+        
+        <div class="card-form">
+            {{ form.as_p }}
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn-reservar">Salvar Alterações</button>
+            <a href="{% url 'lista_quartos' %}" class="btn-cancelar">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .card-form { background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #ddd; }
+    .btn-cancelar { color: #666; text-decoration: none; margin-left: 15px; }
+    input, select, textarea { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+</style>
+{% endblock %}

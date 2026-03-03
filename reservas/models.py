@@ -11,7 +11,7 @@ class Reserva(models.Model):
 
     # chave estrangeira para o cliente e o quarto. para fazer essa terceira tabela no BD
     usuario = models.ForeignKey(Cliente, on_delete=models.CASCADE)
-    quarto = models.ForeignKey(Quarto, on_delete=models.CASCADE)
+    quarto = models.ForeignKey(Quarto, on_delete=models.CASCADE, related_name='reservas')
     data_check_in = models.DateField()
     data_check_out = models.DateField()
     valor_reserva = models.DecimalField(max_digits=8, decimal_places=2)

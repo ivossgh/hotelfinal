@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'usuarios',
     'quartos',
     'reservas',
+    'contas',
 
     # apps que precisamos
 
